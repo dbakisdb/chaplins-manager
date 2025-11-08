@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366F1">
+    <title>Chaplin's Manager 📊</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 100px;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .dark-mode .header,
+        .dark-mode .search-export-bar,
+        .dark-mode .form-card,
+        .dark-mode .transactions {
+            background: #1f2937;
+            color: #f3f4f6;
+        }
+
+        .dark-mode .form-title,
+        .dark-mode .transactions-title,
+        .dark-mode .form-label {
+            color: #f3f4f6;
+        }
+
+        .dark-mode .form-input,
+        .dark-mode .search-input {
+            background: #374151;
+            border-color: #4b5563;
+            color: #f3f4f6;
+        }
+
+        .dark-mode .transaction {
+            background: #374151;
+            color: #f3f4f6;
+        }
+
+        .dark-mode .transaction-desc {
+            color: #f3f4f6;
+        }
+
+        .dark-mode .type-btn {
+            background: #374151;
+            border-color: #4b5563;
+            color: #f3f4f6;
+        }
+
+        .dark-mode .type-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 22px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.9);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .summary-card {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .search-export-bar {
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .export-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .form-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .form-title {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .type-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .type-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .type-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-update {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-cancel {
+            background: #6B7280;
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .transactions {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .transactions-title {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .transaction {
+            padding: 15px;
+            border-left: 4px solid;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .transaction-income {
+            border-left-color: #10B981;
+        }
+
+        .transaction-expense {
+            border-left-color: #EF4444;
+        }
+
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .transaction-desc {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .amount-income {
+            color: #10B981;
+        }
+
+        .amount-expense {
+            color: #EF4444;
+        }
+
+        .transaction-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .transaction-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #EF4444;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            background-color: yellow;
+            font-weight: bold;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .type-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .search-export-bar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header με Σύνοψη -->
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+            <h1>📊 Chaplin's Manager</h1>
+            <div class="summary">
+                <div class="summary-card">
+                    <div class="summary-label">Έσοδα</div>
+                    <div class="summary-value" id="totalIncome">€0.00</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Έξοδα</div>
+                    <div class="summary-value" id="totalExpense">€0.00</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Ισοζύγιο</div>
+                    <div class="summary-value" id="balance">€0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Αναζήτηση & Εξαγωγή -->
+        <div class="search-export-bar">
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="🔍 Αναζήτηση συναλλαγών..." oninput="searchTransactions()">
+                <span class="search-icon">🔍</span>
+            </div>
+            <button class="export-btn" onclick="exportToExcel()">📥 Εξαγωγή</button>
+        </div>
+
+        <!-- Φόρμα Προσθήκης/Επεξεργασίας -->
+        <div class="form-card">
+            <div class="form-title" id="formTitle">➕ Νέα Συναλλαγή</div>
+
+            <div class="form-group">
+                <label class="form-label">Τύπος Συναλλαγής:</label>
+                <div class="type-buttons">
+                    <button class="type-btn" onclick="selectType('income')">💰 Έσοδο</button>
+                    <button class="type-btn active" onclick="selectType('expense')">💸 Έξοδο</button>
+                    <button class="type-btn" onclick="selectType('invoice')">📄 Τιμολόγιο</button>
+                    <button class="type-btn" onclick="selectType('empty_kegs')">🍺 Κενά Βαρέλια</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Περιγραφή:</label>
+                <input type="text" id="description" class="form-input" placeholder="π.χ. Καφές, Μισθός, Παράδοση...">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ποσό (€):</label>
+                <input type="number" id="amount" class="form-input" placeholder="0.00" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Κατηγορία:</label>
+                <select id="category" class="form-input">
+                    <option>Ενοίκιο</option>
+                    <option>Τρόφιμα</option>
+                    <option>Μεταφορές</option>
+                    <option>Διασκέδαση</option>
+                    <option>Λογαριασμοί</option>
+                    <option>Άλλα Έξοδα</option>
+                </select>
+            </div>
+
+            <button class="btn btn-add" id="submitBtn" onclick="addTransaction()">
+                ✅ Προσθήκη Συναλλαγής
+            </button>
+
+            <button class="btn btn-cancel" id="cancelBtn" style="display:none;" onclick="cancelEdit()">
+                ❌ Ακύρωση Επεξεργασίας
+            </button>
+        </div>
+
+        <!-- Λίστα Συναλλαγών -->
+        <div class="transactions">
+            <div class="transactions-title">📋 Ιστορικό Συναλλαγών</div>
+            <div id="transactionsList">
+                <div class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <p>Δεν υπάρχουν συναλλαγές ακόμα</p>
+                    <p style="font-size: 14px; margin-top: 10px;">Προσθέστε την πρώτη σας συναλλαγή πάνω!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CATEGORIES = {
+            income: ['Μισθός', 'Επενδύσεις', 'Δώρα', 'Άλλα Έσοδα'],
+            expense: ['Ενοίκιο', 'Τρόφιμα', 'Μεταφορές', 'Διασκέδαση', 'Λογαριασμοί', 'Άλλα Έξοδα'],
+            invoice: ['Πληρωμή Τιμολογίου', 'Άλλα Τιμολόγια'],
+            empty_kegs: ['Αριθμός Τεμαχίων', 'Επιστροφή Αξίας']
+        };
+
+        let transactions = [];
+        let currentType = 'expense';
+        let editingId = null;
+        let searchTerm = '';
+        let isDarkMode = false;
+
+        // Φόρτωση θέματος από LocalStorage
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('chaplins_theme');
+            if (savedTheme === 'dark') {
+                isDarkMode = true;
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeBtn').textContent = '☀️';
+            }
+        }
+
+        // Εναλλαγή θέματος
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeBtn').textContent = '☀️';
+                localStorage.setItem('chaplins_theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.getElementById('themeBtn').textContent = '🌙';
+                localStorage.setItem('chaplins_theme', 'light');
+            }
+        }
+
+        // Φόρτωση δεδομένων από LocalStorage (ΜΕΝΟΥΝ ΓΙΑ ΠΑΝΤΑ!)
+        function loadData() {
+            const saved = localStorage.getItem('chaplins_transactions');
+            if (saved) {
+                transactions = JSON.parse(saved);
+                renderTransactions();
+                updateSummary();
+            }
+        }
+
+        // Αποθήκευση δεδομένων (ΑΥΤΟΜΑΤΗ ΑΠΟΘΗΚΕΥΣΗ!)
+        function saveData() {
+            localStorage.setItem('chaplins_transactions', JSON.stringify(transactions));
+        }
+
+        // Επιλογή τύπου
+        function selectType(type) {
+            currentType = type;
+            
+            // Update buttons
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update categories
+            const categorySelect = document.getElementById('category');
+            categorySelect.innerHTML = CATEGORIES[type].map(cat => 
+                `<option>${cat}</option>`
+            ).join('');
+        }
+
+        // Προσθήκη ή Ενημέρωση συναλλαγής
+        function addTransaction() {
+            const description = document.getElementById('description').value.trim();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+
+            if (!description) {
+                alert('⚠️ Παρακαλώ συμπληρώστε περιγραφή!');
+                return;
+            }
+
+            if (!amount || amount <= 0) {
+                alert('⚠️ Παρακαλώ συμπληρώστε έγκυρο ποσό!');
+                return;
+            }
+
+            if (editingId !== null) {
+                // ΕΠΕΞΕΡΓΑΣΙΑ ΥΠΑΡΧΟΥΣΑΣ
+                const index = transactions.findIndex(t => t.id === editingId);
+                if (index !== -1) {
+                    transactions[index] = {
+                        ...transactions[index],
+                        type: currentType,
+                        description,
+                        amount,
+                        category,
+                        editedDate: new Date().toLocaleDateString('el-GR')
+                    };
+                    alert('✅ Η συναλλαγή ενημερώθηκε!');
+                }
+                cancelEdit();
+            } else {
+                // ΠΡΟΣΘΗΚΗ ΝΕΑΣ
+                const transaction = {
+                    id: Date.now(),
+                    type: currentType,
+                    description,
+                    amount,
+                    category,
+                    date: new Date().toLocaleDateString('el-GR')
+                };
+
+                transactions.unshift(transaction);
+                alert('✅ Η συναλλαγή προστέθηκε!');
+            }
+
+            saveData();
+            renderTransactions();
+            updateSummary();
+
+            // Reset form
+            document.getElementById('description').value = '';
+            document.getElementById('amount').value = '';
+        }
+
+        // Έναρξη επεξεργασίας
+        function editTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (!transaction) return;
+
+            editingId = id;
+
+            // Ενημέρωση UI
+            document.getElementById('formTitle').textContent = '✏️ Επεξεργασία Συναλλαγής';
+            document.getElementById('description').value = transaction.description;
+            document.getElementById('amount').value = transaction.amount;
+            
+            // Επιλογή σωστού τύπου
+            selectTypeByValue(transaction.type);
+            
+            // Επιλογή κατηγορίας
+            document.getElementById('category').value = transaction.category;
+
+            // Αλλαγή κουμπιών
+            document.getElementById('submitBtn').textContent = '💾 Αποθήκευση Αλλαγών';
+            document.getElementById('submitBtn').className = 'btn btn-update';
+            document.getElementById('cancelBtn').style.display = 'block';
+
+            // Scroll στη φόρμα
+            document.querySelector('.form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Βοηθητική για επιλογή τύπου χωρίς event
+        function selectTypeByValue(type) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+                const btnType = btn.textContent.includes('Έσοδο') ? 'income' :
+                               btn.textContent.includes('Έξοδο') ? 'expense' :
+                               btn.textContent.includes('Τιμολόγιο') ? 'invoice' : 'empty_kegs';
+                if (btnType === type) {
+                    btn.classList.add('active');
+                }
+            });
+
+            const categorySelect = document.getElementById('category');
+            categorySelect.innerHTML = CATEGORIES[type].map(cat => 
+                `<option>${cat}</option>`
+            ).join('');
+        }
+
+        // Ακύρωση επεξεργασίας
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('formTitle').textContent = '➕ Νέα Συναλλαγή';
+            document.getElementById('description').value = '';
+            document.getElementById('amount').value = '';
+            document.getElementById('submitBtn').textContent = '✅ Προσθήκη Συναλλαγής';
+            document.getElementById('submitBtn').className = 'btn btn-add';
+            document.getElementById('cancelBtn').style.display = 'none';
+            selectTypeByValue('expense');
+        }
+
+        // Διαγραφή συναλλαγής
+        function deleteTransaction(id) {
+            if (confirm('🗑️ Σίγουρα θέλετε να διαγράψετε αυτή τη συναλλαγή;')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveData();
+                renderTransactions();
+                updateSummary();
+                alert('✅ Η συναλλαγή διαγράφηκε!');
+            }
+        }
+
+        // ΑΝΑΖΗΤΗΣΗ
+        function searchTransactions() {
+            searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            renderTransactions();
+        }
+
+        // Εμφάνιση συναλλαγών με highlight αναζήτησης
+        function renderTransactions() {
+            const container = document.getElementById('transactionsList');
+
+            // Φιλτράρισμα με βάση την αναζήτηση
+            const filtered = searchTerm 
+                ? transactions.filter(t => 
+                    t.description.toLowerCase().includes(searchTerm) ||
+                    t.category.toLowerCase().includes(searchTerm) ||
+                    t.amount.toString().includes(searchTerm)
+                  )
+                : transactions;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">${searchTerm ? '🔍' : '📝'}</div>
+                        <p>${searchTerm ? 'Δεν βρέθηκαν αποτελέσματα' : 'Δεν υπάρχουν συναλλαγές ακόμα'}</p>
+                        <p style="font-size: 14px; margin-top: 10px;">
+                            ${searchTerm ? 'Δοκιμάστε διαφορετική αναζήτηση' : 'Προσθέστε την πρώτη σας συναλλαγή πάνω!'}
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(t => {
+                const isIncome = t.type === 'income' || (t.type === 'empty_kegs' && t.category.includes('Αξίας'));
+                const sign = isIncome ? '+' : '-';
+                const typeClass = isIncome ? 'transaction-income' : 'transaction-expense';
+                const amountClass = isIncome ? 'amount-income' : 'amount-expense';
+                
+                const typeLabel = {
+                    income: '💰 Έσοδο',
+                    expense: '💸 Έξοδο',
+                    invoice: '📄 Τιμολόγιο',
+                    empty_kegs: '🍺 Κενά Βαρέλια'
+                }[t.type];
+
+                // Highlight αν υπάρχει αναζήτηση
+                let displayDesc = t.description;
+                if (searchTerm) {
+                    const regex = new RegExp(`(${searchTerm})`, 'gi');
+                    displayDesc = t.description.replace(regex, '<span class="highlight">$1</span>');
+                }
+
+                return `
+                    <div class="transaction ${typeClass}">
+                        <div class="transaction-header">
+                            <div class="transaction-desc">${displayDesc}</div>
+                            <div class="transaction-amount ${amountClass}">
+                                ${sign}€${t.amount.toFixed(2)}
+                            </div>
+                        </div>
+                        <div class="transaction-meta">
+                            <span>${typeLabel} • ${t.category}</span>
+                            <span>${t.date}${t.editedDate ? ' (επεξ. ' + t.editedDate + ')' : ''}</span>
+                        </div>
+                        <div class="transaction-actions">
+                            <button class="action-btn edit-btn" onclick="editTransaction(${t.id})">
+                                ✏️ Επεξεργασία
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteTransaction(${t.id})">
+                                🗑️ Διαγραφή
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Ενημέρωση σύνοψης
+        function updateSummary() {
+            const income = transactions
+                .filter(t => t.type === 'income' || (t.type === 'empty_kegs' && t.category.includes('Αξίας')))
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const expense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const balance = income - expense;
+
+            document.getElementById('totalIncome').textContent = `€${income.toFixed(2)}`;
+            document.getElementById('totalExpense').textContent = `€${expense.toFixed(2)}`;
+            document.getElementById('balance').textContent = `€${balance.toFixed(2)}`;
+
+            // Color balance
+            const balanceEl = document.getElementById('balance');
+            balanceEl.style.color = balance >= 0 ? '#10B981' : '#EF4444';
+        }
+
+        // ΕΞΑΓΩΓΗ ΣΕ CSV/EXCEL
+        function exportToExcel() {
+            if (transactions.length === 0) {
+                alert('⚠️ Δεν υπάρχουν δεδομένα για εξαγωγή!');
+                return;
+            }
+
+            // Δημιουργία CSV
+            let csv = 'Ημερομηνία,Τύπος,Περιγραφή,Κατηγορία,Ποσό\n';
+            
+            transactions.forEach(t => {
+                const typeLabel = {
+                    income: 'Έσοδο',
+                    expense: 'Έξοδο',
+                    invoice: 'Τιμολόγιο',
+                    empty_kegs: 'Κενά Βαρέλια'
+                }[t.type];
+
+                csv += `${t.date},"${typeLabel}","${t.description}","${t.category}",${t.amount.toFixed(2)}\n`;
+            });
+
+            // Δημιουργία αρχείου και download
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `chaplins_manager_${new Date().toLocaleDateString('el-GR').replace(/\//g, '-')}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert('✅ Τα δεδομένα εξήχθησαν επιτυχώς!\n\nΤο αρχείο κατέβηκε ως CSV και μπορεί να ανοίξει στο Excel.');
+        }
+
+        // Αρχικοποίηση
+        loadTheme();
+        loadData();
+    </script>
+</body>
+</html>
